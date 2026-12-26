@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Heart } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
+import { resolveAssetUrl } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 const InstagramIcon = ({ className }: { className?: string }) => (
@@ -31,6 +33,8 @@ const moreLinks = [
 
 export default function Footer() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const b = config.branding
 
   return (
     <footer className={cn(
@@ -50,30 +54,30 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/logo.png"
-                alt="CIGMA Logo"
+                src={resolveAssetUrl(b.logoUrl) || '/logo.png'}
+                alt={b.shortName}
                 className="w-16 h-16 rounded-full object-cover ring-2 ring-maroon-600/50"
               />
               <div>
-                <p className="text-white font-bold font-display text-lg leading-tight">CIGMA</p>
-                <p className="text-maroon-400 text-xs mt-0.5">Est. June 2018</p>
+                <p className="text-white font-bold font-display text-lg leading-tight">{b.shortName}</p>
+                <p className="text-maroon-400 text-xs mt-0.5">Est. {b.established}</p>
               </div>
             </div>
             <p className="text-white/70 text-sm leading-relaxed mb-4">
-              Creative International Academy — nurturing knowledgeable, righteous, and confident individuals through academic excellence and Islamic values.
+              {b.footerDescription}
             </p>
-            <p className="text-maroon-300 font-display italic text-sm">"Live for Humanity"</p>
+            <p className="text-maroon-300 font-display italic text-sm">"{b.tagline}"</p>
 
             {/* Social */}
             <div className="mt-5">
               <a
-                href="https://instagram.com/creativeintl"
+                href={b.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white/80 text-sm hover:bg-maroon-600/20 hover:border-maroon-500/40 transition-all duration-300"
               >
                 <InstagramIcon className="w-4 h-4 text-maroon-400" />
-                @creativeintl
+                {b.instagramHandle}
               </a>
             </div>
           </div>
@@ -121,31 +125,33 @@ export default function Footer() {
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-maroon-400 mt-0.5 shrink-0" />
-                <p className="text-white/70 text-sm">Thana, Kannur, Kerala, India<br /><span className="text-white/40 text-xs">Pin: 670012</span></p>
+                <p className="text-white/70 text-sm">{b.address}<br /><span className="text-white/40 text-xs">Pin: {b.pinCode}</span></p>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-maroon-400 shrink-0" />
                 <div className="space-y-1">
-                  <a href="tel:+919746770422" className="block text-white/70 text-sm hover:text-maroon-300 transition-colors">
-                    +91 97467 70422
+                  <a href={`tel:${b.phone1.replace(/\s+/g, '')}`} className="block text-white/70 text-sm hover:text-maroon-300 transition-colors">
+                    {b.phone1}
                   </a>
-                  <a href="tel:+919188110422" className="block text-white/70 text-sm hover:text-maroon-300 transition-colors">
-                    +91 91881 10422
-                  </a>
+                  {b.phone2 && (
+                    <a href={`tel:${b.phone2.replace(/\s+/g, '')}`} className="block text-white/70 text-sm hover:text-maroon-300 transition-colors">
+                      {b.phone2}
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-maroon-400 shrink-0" />
                 <a
-                  href="mailto:creativekidskannur@gmail.com"
+                  href={`mailto:${b.email}`}
                   className="text-white/70 text-sm hover:text-maroon-300 transition-colors break-all"
                 >
-                  creativekidskannur@gmail.com
+                  {b.email}
                 </a>
               </div>
               <div className="mt-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10">
                 <p className="text-white/50 text-xs">Board of Affiliation</p>
-                <p className="text-forest-400 text-sm font-medium">National Institute of Open Schooling (NIOS)</p>
+                <p className="text-forest-400 text-sm font-medium">{b.boardFullName}</p>
               </div>
             </div>
           </div>
@@ -154,12 +160,12 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-white/50 text-xs text-center sm:text-left">
-            © {new Date().getFullYear()} Creative International Academy (CIGMA). All rights reserved.
+            © {new Date().getFullYear()} {b.schoolName} ({b.shortName}). All rights reserved.
           </p>
           <div className="flex items-center gap-1.5 text-white/40 text-xs">
             <span>Made with</span>
             <Heart className="w-3 h-3 text-maroon-400 fill-maroon-400" />
-            <span>CIGMA</span>
+            <span>{b.shortName}</span>
           </div>
         </div>
       </div>

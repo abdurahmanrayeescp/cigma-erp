@@ -29,6 +29,28 @@ router.get('/', async (req, res) => {
   }
 })
 
+// GET /api/news/admin/all — admin: list all articles including drafts
+router.get('/admin/all', protect, adminOnly, async (req, res) => {
+  try {
+    const { category, page = 1, limit = 50 } = req.query
+    const filter = {}
+    if (category) filter.category = category
+
+    const l = cap(limit)
+    const p = Math.max(Number(page) || 1, 1)
+    const total = await NewsEvent.countDocuments(filter)
+    const news = await NewsEvent.find(filter)
+      .sort({ publishDate: -1, createdAt: -1 })
+      .skip((p - 1) * l)
+      .limit(l)
+      .select('-__v')
+
+    res.json({ success: true, data: news, total, page: p, pages: Math.ceil(total / l) })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
 // GET /api/news/:id — single published article
 router.get('/:id', async (req, res) => {
   try {

@@ -8,6 +8,7 @@ import GlassCard from '@/components/ui/GlassCard'
 import Button from '@/components/ui/Button'
 import IslamicPattern from '@/components/ui/IslamicPattern'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
 import { cn } from '@/lib/utils'
 
 const timeline = [
@@ -30,12 +31,15 @@ const missionPoints = [
 
 export default function About() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const activeTimeline = config.about.timeline?.length ? config.about.timeline : timeline
+  const activeMission = config.about.missionPoints?.length ? config.about.missionPoints : missionPoints
 
   return (
     <>
       <PageHero
-        title="About CIGMA"
-        subtitle="A story of faith, knowledge, and a commitment to shaping the future generation."
+        title={config.about.heroTitle || 'About CIGMA'}
+        subtitle={config.about.heroSubtitle || 'A story of faith, knowledge, and a commitment to shaping the future generation.'}
         breadcrumbs={[{ label: 'About Us' }]}
         seoTitle="About CIGMA — Creative International Girls Madrassa Academy"
         seoDescription="Learn about CIGMA's history, vision, mission, and values. Established June 2018 in Thana, Kannur, Kerala. NIOS board affiliated school with Al-Kayyisah Islamic Course."
@@ -50,7 +54,7 @@ export default function About() {
           <div className="mt-14 relative">
             <div className="absolute left-1/2 -translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-maroon-600 via-navy-400 to-transparent hidden md:block" />
             <div className="space-y-8 md:space-y-12">
-              {timeline.map((item, i) => (
+              {activeTimeline.map((item, i) => (
                 <AnimatedSection key={item.year} delay={i * 0.1}>
                   <div className={cn('flex flex-col md:flex-row gap-6 md:gap-12 items-start md:items-center', i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse')}>
                     <div className="flex-1 md:text-right md:odd:text-right md:even:text-left">
@@ -93,7 +97,7 @@ export default function About() {
                 <div className="text-5xl mb-4">🔭</div>
                 <SectionTitle label="Our Vision" title="Where We're Headed" />
                 <p className={cn('mt-4 text-sm leading-relaxed', isDark ? 'text-gray-300' : 'text-navy-700')}>
-                  To become a leading Islamic educational institution that nurtures knowledgeable, righteous, and confident individuals — by integrating academic excellence with authentic Islamic teachings — preparing students to contribute positively to society and be a mercy to humanity.
+                  {config.about.vision || 'To become a leading Islamic educational institution that nurtures knowledgeable, righteous, and confident individuals — by integrating academic excellence with authentic Islamic teachings — preparing students to contribute positively to society and be a mercy to humanity.'}
                 </p>
               </GlassCard>
             </AnimatedSection>
@@ -102,7 +106,7 @@ export default function About() {
                 <div className="text-5xl mb-4">🎯</div>
                 <SectionTitle label="Our Mission" title="How We Get There" />
                 <ul className="mt-4 space-y-3">
-                  {missionPoints.map(point => (
+                  {activeMission.map(point => (
                     <li key={point} className="flex items-start gap-3">
                       <CheckCircle className="w-4 h-4 text-maroon-600 mt-0.5 shrink-0" />
                       <span className={cn('text-sm', isDark ? 'text-gray-300' : 'text-navy-700')}>{point}</span>

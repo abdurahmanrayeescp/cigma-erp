@@ -29,6 +29,28 @@ router.get('/', async (req, res) => {
   }
 })
 
+// GET /api/downloads/admin/all — admin: list all downloads including inactive
+router.get('/admin/all', protect, adminOnly, async (req, res) => {
+  try {
+    const { category, page = 1, limit = 100 } = req.query
+    const filter = {}
+    if (category) filter.category = category
+
+    const l = cap(limit)
+    const p = Math.max(Number(page) || 1, 1)
+    const total = await Download.countDocuments(filter)
+    const downloads = await Download.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((p - 1) * l)
+      .limit(l)
+      .select('-__v -publicId')
+
+    res.json({ success: true, data: downloads, total, page: p, pages: Math.ceil(total / l) })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
 // GET /api/downloads/:id — single file (increments download count)
 router.get('/:id', async (req, res) => {
   try {

@@ -19,6 +19,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import Button from '@/components/ui/Button'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
 
@@ -40,6 +41,19 @@ const contactInfo = [
 
 export default function Contact() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const b = config.branding
+  const activeOfficeHours = config.more.officeHours?.length ? config.more.officeHours : [
+    { day: 'Monday – Friday', time: '9:00 AM – 4:00 PM' },
+    { day: 'Saturday', time: '9:00 AM – 12:00 PM' },
+    { day: 'Sunday', time: 'Closed' },
+  ]
+  const activeContactInfo = [
+    { icon: MapPin, label: 'Address', value: b.address, href: `https://maps.google.com/?q=${encodeURIComponent(b.address)}`, color: 'from-rose-400 to-pink-500' },
+    { icon: Phone, label: 'Phone', value: [b.phone1, b.phone2].filter(Boolean).join('\n'), href: `tel:${b.phone1.replace(/\s+/g, '')}`, color: 'from-blue-400 to-indigo-500' },
+    { icon: Mail, label: 'Email', value: b.email, href: `mailto:${b.email}`, color: 'from-emerald-400 to-forest-500' },
+    { icon: InstagramIcon, label: 'Instagram', value: b.instagramHandle, href: b.instagramUrl, color: 'from-violet-400 to-purple-500' },
+  ]
   const [submitted, setSubmitted] = useState(false)
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -78,7 +92,7 @@ export default function Contact() {
       <section className={cn('py-12', isDark ? 'bg-navy-950' : 'bg-gray-50')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {contactInfo.map((info, i) => {
+            {activeContactInfo.map((info, i) => {
               const Icon = info.icon
               return (
                 <AnimatedSection key={info.label} delay={i * 0.08}>
@@ -108,14 +122,14 @@ export default function Contact() {
 
               {/* WhatsApp quick contact */}
               <a
-                href="https://wa.me/919746770422"
+                href={`https://wa.me/${b.whatsapp.replace(/\D+/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
               >
                 <MessageCircle className="w-5 h-5" />
                 <span className="text-sm font-semibold">Quick Contact via WhatsApp</span>
-                <span className="ml-auto text-emerald-200 text-xs">+91 97467 70422</span>
+                <span className="ml-auto text-emerald-200 text-xs">{b.phone1}</span>
               </a>
 
               {submitted ? (
@@ -172,7 +186,7 @@ export default function Contact() {
               <SectionTitle label="Find Us" title="Our Location" />
               <div className="mt-6 rounded-2xl overflow-hidden h-64 border border-maroon-600/20">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d75.377!3d11.869!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDUyJzA4LjQiTiA3NcKwMjInMzcuMiJF!5e0!3m2!1sen!2sin!4v1234567890"
+                  src={b.mapEmbedUrl}
                   className="w-full h-full"
                   style={{ border: 0 }}
                   allowFullScreen
@@ -188,11 +202,7 @@ export default function Contact() {
                   <h3 className={cn('font-semibold', isDark ? 'text-white' : 'text-navy-900')}>Office Hours</h3>
                 </div>
                 <div className="space-y-2">
-                  {[
-                    { day: 'Monday – Friday', time: '9:00 AM – 4:00 PM' },
-                    { day: 'Saturday', time: '9:00 AM – 12:00 PM' },
-                    { day: 'Sunday', time: 'Closed' },
-                  ].map(row => (
+                  {activeOfficeHours.map(row => (
                     <div key={row.day} className={cn('flex justify-between text-sm py-1.5 border-b last:border-0', isDark ? 'border-white/5' : 'border-navy-100')}>
                       <span className={isDark ? 'text-gray-300' : 'text-navy-700'}>{row.day}</span>
                       <span className={row.day === 'Sunday' ? 'text-red-400' : 'text-maroon-600 font-medium'}>{row.time}</span>

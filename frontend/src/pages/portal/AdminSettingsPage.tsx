@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Settings, Shield, User, KeyRound, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Settings, Shield, KeyRound, Check, Globe, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { authApi } from '@/lib/api'
 import toast from 'react-hot-toast'
@@ -53,6 +54,22 @@ export default function AdminSettingsPage() {
           Manage your personal credentials, verify active security tokens, and configure preferences.
         </p>
       </div>
+
+      <Link
+        to="/portal/admin/website"
+        className="flex items-center justify-between gap-4 bg-gradient-to-r from-maroon-600 to-navy-800 text-white rounded-2xl p-5 shadow-md hover:opacity-95 transition-opacity"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+            <Globe className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold">Website Manager & Uploads</p>
+            <p className="text-xs text-white/80">Edit navbar links, Home, About, School, Gallery, News, Admissions & Downloads.</p>
+          </div>
+        </div>
+        <ArrowRight className="w-5 h-5 shrink-0" />
+      </Link>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         

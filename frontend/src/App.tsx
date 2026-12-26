@@ -9,6 +9,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { AuthProvider } from '@/context/AuthContext'
+import { SiteConfigProvider } from '@/context/SiteConfigContext'
 
 // Pages
 import Home from '@/pages/Home'
@@ -92,6 +93,7 @@ import AdminAcademicsPage from '@/pages/portal/AdminAcademicsPage'
 import AdminAttendancePage from '@/pages/portal/AdminAttendancePage'
 import AdminTimetablePage from '@/pages/portal/AdminTimetablePage'
 import AdminSettingsPage from '@/pages/portal/AdminSettingsPage'
+import AdminWebsitePage from '@/pages/portal/AdminWebsitePage'
 
 // PWA Component
 import PwaPrompt from '@/components/ui/PwaPrompt'
@@ -157,6 +159,7 @@ function AppRoutes() {
               <Route path="transport" element={<AdminTransportPage />} />
               <Route path="payroll" element={<AdminPayrollPage />} />
               <Route path="audit" element={<AdminAuditLogsPage />} />
+              <Route path="website" element={<AdminWebsitePage />} />
               <Route path="settings" element={<AdminSettingsPage />} />
               <Route path="ai-analytics" element={<AiAnalyticsDashboard />} />
               <Route path="insights/:studentId" element={<ParentInsightsPage />} />
@@ -203,6 +206,7 @@ function App() {
   return (
     <HelmetProvider>
       <ThemeProvider>
+        <SiteConfigProvider>
         <AuthProvider>
         <Router>
           <ScrollToTop />
@@ -217,6 +221,7 @@ function App() {
           />
         </Router>
         </AuthProvider>
+        </SiteConfigProvider>
       </ThemeProvider>
     </HelmetProvider>
   )

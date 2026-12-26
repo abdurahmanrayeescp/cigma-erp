@@ -10,9 +10,10 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import Button from '@/components/ui/Button'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
-import { inquiriesApi } from '@/lib/api'
+import { inquiriesApi, resolveAssetUrl } from '@/lib/api'
 
 const schema = z.object({
   studentName: z.string().min(2, 'Name must be at least 2 characters'),
@@ -51,6 +52,7 @@ const documents = [
 
 export default function Admissions() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
   const [submitted, setSubmitted] = useState(false)
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -80,11 +82,38 @@ export default function Admissions() {
     <>
       <PageHero
         title="Admissions"
-        subtitle="Begin your child's journey towards academic excellence and Islamic values at CIGMA."
+        subtitle={config.admissions.notice || "Begin your child's journey towards academic excellence and Islamic values at CIGMA."}
         breadcrumbs={[{ label: 'Admissions' }]}
         seoTitle="Admissions — CIGMA"
         seoDescription="Apply for admission to Creative International Girls Madrassa Academy. Open for Prep-1 to Higher Secondary. Boys till Grade 7, Girls till Plus Two. NIOS affiliated."
       />
+
+      {(config.admissions.brochureUrl || config.admissions.applicationFormUrl) && (
+        <section className={cn('pt-8', isDark ? 'bg-navy-950' : 'bg-white')}>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-center gap-3">
+            {config.admissions.brochureUrl && (
+              <a
+                href={resolveAssetUrl(config.admissions.brochureUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-maroon-600 hover:bg-maroon-700 text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <FileText className="w-4 h-4" /> Download Prospectus / Brochure
+              </a>
+            )}
+            {config.admissions.applicationFormUrl && (
+              <a
+                href={resolveAssetUrl(config.admissions.applicationFormUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-maroon-600 text-maroon-600 hover:bg-maroon-600 hover:text-white text-sm font-semibold transition-colors"
+              >
+                <FileText className="w-4 h-4" /> Download Application Form
+              </a>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Process Steps */}
       <section className={cn('section-padding', isDark ? 'bg-navy-950' : 'bg-white')}>

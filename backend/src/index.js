@@ -5,6 +5,8 @@ import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
 import mongoSanitize from 'express-mongo-sanitize'
 import dotenv from 'dotenv'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { autoSeedDatabase } from './autoSeed.js'
 import { logger } from './utils/logger.js'
 
@@ -35,6 +37,11 @@ import systemRoutes from './routes/system.js'
 import parentRoutes from './routes/parents.js'
 import aiStudyPlanRoutes from './routes/aiStudyPlan.js'
 import aiParentInsightsRoutes from './routes/aiParentInsights.js'
+import siteConfigRoutes from './routes/siteConfig.js'
+import uploadRoutes from './routes/upload.js'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 dotenv.config()
 
@@ -59,12 +66,13 @@ const PORT = process.env.PORT || 5000
 // ─── Security Middleware ───────────────────────────────────────────────
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'fonts.googleapis.com'],
       fontSrc: ["'self'", 'fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'res.cloudinary.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'res.cloudinary.com', 'http://localhost:5000'],
     },
   },
 }))
@@ -81,8 +89,12 @@ app.use(cors({
     if (process.env.FRONTEND_URL) {
       allowedOrigins.push(process.env.FRONTEND_URL);
     }
-    // Allow if origin is in the list, or it's a vercel preview domain, or no origin (e.g. server-to-server)
-    if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+    const isLocalNetworkOrigin = (url) => {
+      if (process.env.NODE_ENV === 'production') return false;
+      return /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(url);
+    };
+    // Allow if origin is in the list, a vercel preview domain, local LAN in dev, or no origin
+    if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin) || isLocalNetworkOrigin(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -110,6 +122,28 @@ const authLimiter = rateLimit({
 
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
+
+// Lightweight cookie parser so req.cookies.refreshToken works without extra deps
+app.use((req, _res, next) => {
+  const cookies = {}
+  const header = req.headers.cookie
+  if (header) {
+    for (const part of header.split(';')) {
+      const idx = part.indexOf('=')
+      if (idx > -1) {
+        const key = part.slice(0, idx).trim()
+        const val = part.slice(idx + 1).trim()
+        try {
+          cookies[key] = decodeURIComponent(val)
+        } catch {
+          cookies[key] = val
+        }
+      }
+    }
+  }
+  req.cookies = cookies
+  next()
+})
 app.use((req, res, next) => {
   if (req.query) {
     Object.defineProperty(req, 'query', {
@@ -150,6 +184,11 @@ app.use('/api/system', systemRoutes)
 app.use('/api/parents', parentRoutes)
 app.use('/api/ai', aiStudyPlanRoutes)
 app.use('/api/ai/parent-insights', aiParentInsightsRoutes)
+app.use('/api/site-config', siteConfigRoutes)
+app.use('/api/upload', uploadRoutes)
+
+// Serve locally uploaded files statically (fallback when Cloudinary is not configured)
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')))
 
 // Health check
 app.get('/api/health', (_req, res) => {

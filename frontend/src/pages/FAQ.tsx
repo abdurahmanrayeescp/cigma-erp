@@ -6,6 +6,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import IslamicPattern from '@/components/ui/IslamicPattern'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
@@ -87,7 +88,9 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 export default function FAQ() {
   const { isDark } = useTheme()
-  const [activeCategory, setActiveCategory] = useState('Admissions')
+  const { config } = useSiteConfig()
+  const activeFaqs = config.more.faqs?.length ? config.more.faqs : faqs
+  const [activeCategory, setActiveCategory] = useState(activeFaqs[0]?.category || 'Admissions')
 
   return (
     <>
@@ -107,7 +110,7 @@ export default function FAQ() {
 
           {/* Category tabs */}
           <div className="mt-10 flex flex-wrap gap-2 justify-center">
-            {faqs.map(cat => (
+            {activeFaqs.map(cat => (
               <button
                 key={cat.category}
                 onClick={() => setActiveCategory(cat.category)}
@@ -124,7 +127,7 @@ export default function FAQ() {
           </div>
 
           <div className="mt-8 space-y-3">
-            {faqs.find(c => c.category === activeCategory)?.items.map((item, i) => (
+            {(activeFaqs.find(c => c.category === activeCategory) || activeFaqs[0])?.items.map((item, i) => (
               <AnimatedSection key={i} delay={i * 0.05}>
                 <FAQItem q={item.q} a={item.a} />
               </AnimatedSection>

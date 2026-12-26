@@ -21,17 +21,30 @@ const generateTokens = (userId, role) => {
   return { accessToken, refreshToken }
 }
 
+const isProd = process.env.NODE_ENV === 'production'
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+}
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
-    const { loginId, password } = req.body
-    if (!loginId || !password) {
+    const rawLoginId = typeof req.body.loginId === 'string' ? req.body.loginId.trim() : ''
+    const password = typeof req.body.password === 'string' ? req.body.password : ''
+    if (!rawLoginId || !password) {
       return res.status(400).json({ success: false, message: 'Login ID and password are required' })
     }
 
-    // loginId could be email, admissionNo, employeeId, studentId (stored in 'username' or 'email')
+    // Case-insensitive match so mobile auto-capitalization (e.g. "Admin") still logs in cleanly
+    const loginRegex = new RegExp(`^${escapeRegex(rawLoginId)}$`, 'i')
     const user = await User.findOne({
-      $or: [{ email: loginId.toLowerCase() }, { username: loginId }]
+      $or: [{ email: rawLoginId.toLowerCase() }, { username: loginRegex }]
     }).select('+password +refreshToken')
     
     if (!user || !user.isActive) {
@@ -48,12 +61,7 @@ router.post('/login', async (req, res) => {
     user.lastLogin = new Date()
     await user.save({ validateBeforeSave: false })
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    })
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions)
 
     res.json({
       success: true,
@@ -87,12 +95,7 @@ router.post('/refresh', async (req, res) => {
     user.refreshToken = refreshToken
     await user.save({ validateBeforeSave: false })
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    })
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions)
 
     res.json({ success: true, accessToken })
   } catch (error) {
@@ -112,10 +115,20 @@ router.post('/logout', async (req, res) => {
         // Token invalid / expired — still clear the cookie
       }
     }
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      path: '/',
+    })
     res.json({ success: true, message: 'Logged out successfully' })
   } catch (error) {
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      path: '/',
+    })
     res.json({ success: true, message: 'Logged out' })
   }
 })

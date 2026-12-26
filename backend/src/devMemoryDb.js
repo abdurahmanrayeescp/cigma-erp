@@ -13,7 +13,9 @@ export default async () => {
     if (!mongoMemServer) {
       console.log('🗄️  Starting in-memory MongoDB...')
       const { MongoMemoryServer } = await import('mongodb-memory-server')
-      mongoMemServer = await MongoMemoryServer.create()
+      mongoMemServer = await MongoMemoryServer.create({
+        instance: { launchTimeout: 60000 },
+      })
     }
     const uri = mongoMemServer.getUri()
     console.log(`✅ In-memory MongoDB running at: ${uri}`)

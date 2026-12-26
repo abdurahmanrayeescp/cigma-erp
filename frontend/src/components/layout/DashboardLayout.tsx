@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, GraduationCap, BookOpen, 
   CalendarDays, CheckSquare, FileText, IndianRupee,
   Settings, Layers, Home, Award, Bus, Banknote, ShieldAlert,
-  Sparkles
+  Sparkles, Globe
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
@@ -36,6 +36,7 @@ const ADMIN_NAV: NavItem[] = [
   { label: 'Certificates', href: '/portal/admin/certificates', icon: Award },
   { label: 'Reports', href: '/portal/admin/reports', icon: Layers },
   { label: 'Audit Logs', href: '/portal/admin/audit', icon: ShieldAlert },
+  { label: 'Website Manager', href: '/portal/admin/website', icon: Globe },
   { label: 'Settings', href: '/portal/admin/settings', icon: Settings },
 ]
 

@@ -7,6 +7,21 @@
 
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
+/**
+ * Resolves uploaded asset paths (e.g. `/uploads/abc.png`) against the API origin
+ * when `VITE_API_URL` points to a separate host; leaves absolute URLs and public
+ * assets (like `/logo.png`) unchanged.
+ */
+export function resolveAssetUrl(url?: string): string {
+  if (!url) return ''
+  if (/^(https?:|data:|blob:)/.test(url)) return url
+  if (url.startsWith('/uploads/') && /^https?:\/\//.test(BASE)) {
+    const origin = BASE.replace(/\/api\/?$/, '')
+    return `${origin}${url}`
+  }
+  return url
+}
+
 // ─── Token storage (kept in module scope so AuthContext can update it) ────
 let _accessToken: string | null = null
 export const setAccessToken = (t: string | null) => { _accessToken = t }
@@ -43,6 +58,48 @@ export const post = <T = any>(path: string, body: unknown) =>
   request<T>(path, { method: 'POST', body: JSON.stringify(body) })
 export const put = <T = any>(path: string, body: unknown) =>
   request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
+export const patch = <T = any>(path: string, body: unknown) =>
+  request<T>(path, { method: 'PATCH', body: JSON.stringify(body) })
+export const del = <T = any>(path: string) =>
+  request<T>(path, { method: 'DELETE' })
+
+// ─── File Upload ──────────────────────────────────────────────────────────
+export interface UploadedFile {
+  url: string
+  publicId: string
+  originalName: string
+  mimeType: string
+  fileSize: string
+  storage: 'cloudinary' | 'local'
+}
+
+export const uploadApi = {
+  upload: async (file: File, folder = 'general'): Promise<{ success: boolean; data: UploadedFile }> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('folder', folder)
+    const headers: Record<string, string> = {}
+    if (_accessToken) headers['Authorization'] = `Bearer ${_accessToken}`
+
+    const res = await fetch(`${BASE}/upload`, {
+      method: 'POST',
+      headers,
+      body: formData,
+      credentials: 'include',
+    })
+    const data = await res.json().catch(() => ({ success: false, message: res.statusText }))
+    if (!res.ok) throw new Error(data?.message ?? `HTTP ${res.status}`)
+    return data
+  },
+  list: () => get<{ success: boolean; data: Array<{ name: string; url: string; fileSize: string; createdAt: string }> }>('/upload/list'),
+}
+
+// ─── Site Config (CMS) ────────────────────────────────────────────────────
+export const siteConfigApi = {
+  get: () => get<{ success: boolean; data: any }>('/site-config'),
+  update: (payload: Record<string, any>) => put<{ success: boolean; message: string; data: any }>('/site-config', payload),
+  reset: () => post<{ success: boolean; message: string; data: any }>('/site-config/reset', {}),
+}
 
 // ─── Auth ─────────────────────────────────────────────────────────────────
 export const authApi = {
@@ -78,6 +135,18 @@ export interface InquiryPayload {
 export const inquiriesApi = {
   submit: (payload: InquiryPayload) =>
     post<{ success: boolean; message: string; data: string }>('/inquiries', payload),
+  list: (params?: { status?: string; type?: string; page?: number; limit?: number }) => {
+    const qs = new URLSearchParams()
+    if (params?.status) qs.set('status', params.status)
+    if (params?.type) qs.set('type', params.type)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const q = qs.toString()
+    return get<{ success: boolean; data: any[]; total: number; pages: number }>(`/inquiries${q ? `?${q}` : ''}`)
+  },
+  update: (id: string, payload: { status?: string; notes?: string }) =>
+    patch<{ success: boolean; data: any }>(`/inquiries/${id}`, payload),
+  remove: (id: string) => del<{ success: boolean; message: string }>(`/inquiries/${id}`),
 }
 
 // ─── Job Applications (Career page) ───────────────────────────────────────
@@ -95,6 +164,18 @@ export interface ApplicationPayload {
 export const applicationsApi = {
   submit: (payload: ApplicationPayload) =>
     post<{ success: boolean; message: string; data: string }>('/applications', payload),
+  list: (params?: { status?: string; position?: string; page?: number; limit?: number }) => {
+    const qs = new URLSearchParams()
+    if (params?.status) qs.set('status', params.status)
+    if (params?.position) qs.set('position', params.position)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const q = qs.toString()
+    return get<{ success: boolean; data: any[]; total: number; pages: number }>(`/applications${q ? `?${q}` : ''}`)
+  },
+  updateStatus: (id: string, status: string) =>
+    patch<{ success: boolean; data: any }>(`/applications/${id}`, { status }),
+  remove: (id: string) => del<{ success: boolean; message: string }>(`/applications/${id}`),
 }
 
 // ─── News ─────────────────────────────────────────────────────────────────
@@ -128,6 +209,18 @@ export const newsApi = {
       `/news${q ? `?${q}` : ''}`,
     )
   },
+  adminList: (params?: { category?: string; limit?: number }) => {
+    const qs = new URLSearchParams()
+    if (params?.category) qs.set('category', params.category)
+    if (params?.limit)    qs.set('limit', String(params.limit))
+    const q = qs.toString()
+    return get<{ success: boolean; data: NewsItem[]; total: number; pages: number }>(
+      `/news/admin/all${q ? `?${q}` : ''}`,
+    )
+  },
+  create: (payload: Partial<NewsItem>) => post<{ success: boolean; data: NewsItem }>('/news', payload),
+  update: (id: string, payload: Partial<NewsItem>) => patch<{ success: boolean; data: NewsItem }>(`/news/${id}`, payload),
+  remove: (id: string) => del<{ success: boolean; message: string }>(`/news/${id}`),
 }
 
 // ─── Gallery ──────────────────────────────────────────────────────────────
@@ -156,6 +249,11 @@ export const galleryApi = {
       `/gallery${q ? `?${q}` : ''}`,
     )
   },
+  create: (payload: { url: string; publicId?: string; caption?: string; category: string; date?: string }) =>
+    post<{ success: boolean; data: GalleryItem }>('/gallery', payload),
+  update: (id: string, payload: { url?: string; caption?: string; category?: string; date?: string }) =>
+    patch<{ success: boolean; data: GalleryItem }>(`/gallery/${id}`, payload),
+  remove: (id: string) => del<{ success: boolean; message: string }>(`/gallery/${id}`),
 }
 
 // ─── Downloads ────────────────────────────────────────────────────────────
@@ -166,6 +264,8 @@ export interface DownloadItem {
   fileUrl: string
   category: string
   fileSize?: string
+  isActive?: boolean
+  downloadCount?: number
   createdAt: string
 }
 
@@ -178,6 +278,12 @@ export const downloadsApi = {
       `/downloads${q ? `?${q}` : ''}`,
     )
   },
+  adminList: () => get<{ success: boolean; data: DownloadItem[]; total: number }>('/downloads/admin/all'),
+  create: (payload: { title: string; category: string; fileUrl: string; publicId?: string; fileSize?: string }) =>
+    post<{ success: boolean; data: DownloadItem }>('/downloads', payload),
+  update: (id: string, payload: Partial<DownloadItem>) =>
+    patch<{ success: boolean; data: DownloadItem }>(`/downloads/${id}`, payload),
+  remove: (id: string) => del<{ success: boolean; message: string }>(`/downloads/${id}`),
 }
 
 // ─── Attendance ───────────────────────────────────────────────────────────

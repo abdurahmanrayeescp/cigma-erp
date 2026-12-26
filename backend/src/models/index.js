@@ -281,3 +281,18 @@ const aiAnalyticsSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 export const AiAnalytics = mongoose.model('AiAnalytics', aiAnalyticsSchema)
+
+// ─── SiteConfig (Website CMS & Settings) ───────────────────────────────
+const siteConfigSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true, default: 'main' },
+  branding: { type: mongoose.Schema.Types.Mixed, default: {} },
+  navLinks: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  home: { type: mongoose.Schema.Types.Mixed, default: {} },
+  about: { type: mongoose.Schema.Types.Mixed, default: {} },
+  school: { type: mongoose.Schema.Types.Mixed, default: {} },
+  admissions: { type: mongoose.Schema.Types.Mixed, default: {} },
+  more: { type: mongoose.Schema.Types.Mixed, default: {} },
+  updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+}, { timestamps: true })
+
+export const SiteConfig = mongoose.model('SiteConfig', siteConfigSchema)

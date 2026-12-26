@@ -4,35 +4,20 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Moon, Sun, ChevronDown, LogIn } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
+import { resolveAssetUrl } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
-const navLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  {
-    label: 'School',
-    children: [
-      { label: 'Principal Message', href: '/principal-message' },
-      { label: 'Management Message', href: '/management-message' },
-      { label: 'Academics', href: '/academics' },
-      { label: 'Facilities', href: '/facilities' },
-    ],
-  },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'News & Events', href: '/news-events' },
-  { label: 'Admissions', href: '/admissions' },
-  {
-    label: 'More',
-    children: [
-      { label: 'Career', href: '/career' },
-      { label: 'Downloads', href: '/downloads' },
-      { label: 'FAQ', href: '/faq' },
-      { label: 'Contact', href: '/contact' },
-    ],
-  },
-]
-
 export default function Navbar() {
+  const { config } = useSiteConfig()
+  const navLinks = (config.navLinks || [])
+    .filter(link => link.visible !== false)
+    .map(link => ({
+      ...link,
+      children: link.children && link.children.length > 0
+        ? link.children.filter(child => child.visible !== false)
+        : undefined,
+    }))
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
@@ -88,8 +73,8 @@ export default function Navbar() {
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative shrink-0">
               <img
-                src="/logo.png"
-                alt="CIGMA — Creative International Academy"
+                src={resolveAssetUrl(config.branding.logoUrl) || '/logo.png'}
+                alt={`${config.branding.shortName} — ${config.branding.schoolName}`}
                 className="w-14 h-14 rounded-full object-cover shadow-md ring-2 ring-maroon-600/40 group-hover:ring-maroon-500 transition-all duration-300"
               />
               <div className="absolute -inset-1 rounded-full bg-maroon-500/20 opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-300" />
@@ -101,7 +86,7 @@ export default function Navbar() {
                   ? 'text-navy-700'
                   : 'text-white'
               )}>
-                CIGMA
+                {config.branding.shortName}
               </p>
               <p className={cn(
                 'text-xs font-medium leading-tight mt-0.5 max-w-[160px]',
@@ -109,7 +94,7 @@ export default function Navbar() {
                   ? isDark ? 'text-navy-300' : 'text-navy-500'
                   : 'text-white/80'
               )}>
-                Creative Int'l Academy
+                {config.branding.subtitle}
               </p>
             </div>
           </Link>
@@ -245,6 +230,15 @@ export default function Navbar() {
                 Login
               </Link>
             )}
+
+            {/* Login / Portal Button — Mobile quick icon */}
+            <Link
+              to={isAuthenticated ? `/portal/${user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? 'admin' : user?.role?.toLowerCase()}` : '/login'}
+              aria-label={isAuthenticated ? 'Portal' : 'Login'}
+              className="sm:hidden flex items-center justify-center w-9 h-9 rounded-full bg-maroon-600 hover:bg-maroon-700 text-white shadow-md transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+            </Link>
 
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}

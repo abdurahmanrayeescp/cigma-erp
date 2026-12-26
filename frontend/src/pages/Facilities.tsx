@@ -3,6 +3,8 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
+import { resolveAssetUrl } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 const facilities = [
@@ -18,6 +20,8 @@ const facilities = [
 
 export default function Facilities() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const items = config.school.facilities?.length ? config.school.facilities : facilities
 
   return (
     <>
@@ -36,12 +40,20 @@ export default function Facilities() {
           </AnimatedSection>
 
           <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {facilities.map((fac, i) => (
-              <AnimatedSection key={fac.title} delay={i * 0.08}>
+            {items.map((fac, i) => (
+              <AnimatedSection key={`${fac.title}-${i}`} delay={i * 0.08}>
                 <GlassCard hover className="p-6 text-center group h-full flex flex-col">
-                  <div className={cn('w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform duration-300', fac.color)}>
-                    {fac.icon}
-                  </div>
+                  {(fac as { imageUrl?: string }).imageUrl ? (
+                    <img
+                      src={resolveAssetUrl((fac as { imageUrl?: string }).imageUrl)}
+                      alt={fac.title}
+                      className="w-full h-36 object-cover rounded-xl mb-4"
+                    />
+                  ) : (
+                    <div className={cn('w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform duration-300', fac.color)}>
+                      {fac.icon}
+                    </div>
+                  )}
                   <h3 className={cn('font-semibold mb-3', isDark ? 'text-white' : 'text-navy-900')}>{fac.title}</h3>
                   <p className={cn('text-sm leading-relaxed flex-1', isDark ? 'text-gray-400' : 'text-navy-600')}>{fac.desc}</p>
                 </GlassCard>

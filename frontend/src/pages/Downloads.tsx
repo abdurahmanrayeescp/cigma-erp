@@ -6,7 +6,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import { useTheme } from '@/context/ThemeContext'
 import { cn } from '@/lib/utils'
-import { downloadsApi, type DownloadItem } from '@/lib/api'
+import { downloadsApi, resolveAssetUrl, type DownloadItem } from '@/lib/api'
 
 // ─── Static fallback data ──────────────────────────────────────────────
 const FALLBACK_DOWNLOADS: Array<DownloadItem & { size?: string; type?: string }> = [
@@ -127,7 +127,7 @@ export default function Downloads() {
                           {files.map(file => (
                             <a
                               key={file._id}
-                              href={file.fileUrl !== '#' ? file.fileUrl : undefined}
+                              href={file.fileUrl !== '#' ? resolveAssetUrl(file.fileUrl) : undefined}
                               target={file.fileUrl !== '#' ? '_blank' : undefined}
                               rel="noopener noreferrer"
                               className={cn(

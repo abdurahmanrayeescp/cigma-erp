@@ -70,6 +70,24 @@ router.post('/', protect, adminOnly, async (req, res) => {
   }
 })
 
+// PATCH /api/gallery/:id — admin: update item metadata
+router.patch('/:id', protect, adminOnly, async (req, res) => {
+  try {
+    const { url, caption, category, date } = req.body
+    const update = {}
+    if (url      !== undefined) update.url      = url
+    if (caption  !== undefined) update.caption  = caption
+    if (category !== undefined) update.category = category
+    if (date     !== undefined) update.date     = date
+
+    const item = await GalleryItem.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true })
+    if (!item) return res.status(404).json({ success: false, message: 'Gallery item not found' })
+    res.json({ success: true, data: item })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
 // DELETE /api/gallery/:id — admin: remove item
 router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {

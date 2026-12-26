@@ -7,7 +7,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import { useTheme } from '@/context/ThemeContext'
 import { cn } from '@/lib/utils'
-import { newsApi, type NewsItem } from '@/lib/api'
+import { newsApi, resolveAssetUrl, type NewsItem } from '@/lib/api'
 
 // ─── Static fallback (shown when DB is empty) ─────────────────────────
 const FALLBACK_NEWS: Array<NewsItem & { icon: string }> = [
@@ -154,9 +154,13 @@ export default function NewsEvents() {
                       <AnimatedSection key={item._id} delay={i * 0.08}>
                         <GlassCard hover className="p-5">
                           <div className="flex gap-4">
-                            <div className="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-maroon-500/20 to-maroon-700/20 flex items-center justify-center text-2xl">
-                              {icon}
-                            </div>
+                            {item.imageUrl ? (
+                              <img src={resolveAssetUrl(item.imageUrl)} alt={item.title} className="shrink-0 w-20 h-20 rounded-xl object-cover" />
+                            ) : (
+                              <div className="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-maroon-500/20 to-maroon-700/20 flex items-center justify-center text-2xl">
+                                {icon}
+                              </div>
+                            )}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-2 flex-wrap">
                                 <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium',
@@ -177,9 +181,16 @@ export default function NewsEvents() {
                               <p className={cn('text-xs leading-relaxed line-clamp-2', isDark ? 'text-gray-400' : 'text-navy-600')}>
                                 {excerpt}
                               </p>
-                              <button className="mt-2 text-maroon-600 text-xs font-medium flex items-center gap-1 hover:gap-2 transition-all">
-                                Read more <ArrowRight className="w-3 h-3" />
-                              </button>
+                              {item.pdfUrl && (
+                                <a
+                                  href={resolveAssetUrl(item.pdfUrl)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="mt-2 inline-flex items-center gap-1 text-maroon-600 text-xs font-medium hover:underline"
+                                >
+                                  View attachment <ArrowRight className="w-3 h-3" />
+                                </a>
+                              )}
                             </div>
                           </div>
                         </GlassCard>

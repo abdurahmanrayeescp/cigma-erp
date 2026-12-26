@@ -3,6 +3,8 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import GlassCard from '@/components/ui/GlassCard'
 import IslamicPattern from '@/components/ui/IslamicPattern'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
+import { resolveAssetUrl } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 const management = [
@@ -23,6 +25,17 @@ const management = [
 
 export default function ManagementMessage() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const photoUrl = resolveAssetUrl(config.school.managementPhotoUrl)
+  const items = [
+    {
+      role: config.school.managementRole || management[0].role,
+      name: config.school.managementName || management[0].name,
+      emoji: management[0].emoji,
+      photoUrl,
+      message: config.school.managementMessage?.length ? config.school.managementMessage : management[0].message,
+    },
+  ]
 
   return (
     <>
@@ -36,7 +49,7 @@ export default function ManagementMessage() {
 
       <section className={cn('section-padding', isDark ? 'bg-navy-950' : 'bg-white')}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {management.map((person, i) => (
+          {items.map((person, i) => (
             <AnimatedSection key={person.name} delay={i * 0.1}>
               <div className={cn('relative rounded-3xl overflow-hidden', isDark ? 'bg-navy-800 border border-maroon-600/20' : 'bg-navy-50 border border-navy-100')}>
                 <IslamicPattern className="opacity-5" />
@@ -44,9 +57,13 @@ export default function ManagementMessage() {
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row items-center gap-8 mb-10 pb-10 border-b border-maroon-600/20">
                     <div className="shrink-0 relative">
-                      <div className="w-32 h-32 rounded-full bg-gradient-to-br from-maroon-500 to-maroon-700 flex items-center justify-center text-6xl shadow-2xl shadow-maroon-500/30">
-                        {person.emoji}
-                      </div>
+                      {person.photoUrl ? (
+                        <img src={person.photoUrl} alt={person.name} className="w-32 h-32 rounded-full object-cover shadow-2xl shadow-maroon-500/30" />
+                      ) : (
+                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-maroon-500 to-maroon-700 flex items-center justify-center text-6xl shadow-2xl shadow-maroon-500/30">
+                          {person.emoji}
+                        </div>
+                      )}
                       <div className="absolute -inset-2 rounded-full border-2 border-maroon-600/30 animate-pulse-gold" />
                     </div>
                     <div className="text-center sm:text-left">

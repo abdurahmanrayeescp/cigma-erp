@@ -1,7 +1,7 @@
 import express from 'express'
 import { Inquiry } from '../models/index.js'
 import { protect } from '../middleware/auth.js'
-import { staffOrAbove } from '../middleware/authorize.js'
+import { adminOnly, staffOrAbove } from '../middleware/authorize.js'
 
 const router = express.Router()
 
@@ -71,7 +71,7 @@ router.patch('/:id', protect, staffOrAbove, async (req, res) => {
 })
 
 // DELETE /api/inquiries/:id — admin only
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
     const inquiry = await Inquiry.findByIdAndDelete(req.params.id)
     if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' })

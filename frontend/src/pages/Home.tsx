@@ -8,6 +8,8 @@ import GlassCard from '@/components/ui/GlassCard'
 import SectionTitle from '@/components/ui/SectionTitle'
 import Button from '@/components/ui/Button'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
+import { resolveAssetUrl } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 const InstagramIcon = ({ className }: { className?: string }) => (
@@ -61,6 +63,14 @@ const FloatingRing = ({ className, delay = 0, size = 80 }: { className?: string;
 
 export default function Home() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const b = config.branding
+  const h = config.home
+  const displayStats = stats.map((s, idx) => ({
+    ...s,
+    value: h.stats?.[idx]?.value || s.value,
+    label: h.stats?.[idx]?.label || s.label,
+  }))
   const heroRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
@@ -99,6 +109,13 @@ export default function Home() {
 
       {/* ====== HERO ====== */}
       <section ref={heroRef} className="relative min-h-screen flex items-center overflow-hidden bg-hero-gradient">
+        {h.heroBannerImage && (
+          <img
+            src={resolveAssetUrl(h.heroBannerImage)}
+            alt={b.schoolName}
+            className="absolute inset-0 w-full h-full object-cover opacity-30"
+          />
+        )}
         {/* Logo-inspired circular patterns */}
         <div className="absolute inset-0 opacity-[0.06]">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
@@ -143,13 +160,13 @@ export default function Home() {
               className="flex items-center gap-4 mb-8"
             >
               <img
-                src="/logo.png"
-                alt="CIGMA Logo"
+                src={resolveAssetUrl(b.logoUrl) || '/logo.png'}
+                alt={`${b.shortName} Logo`}
                 className="w-20 h-20 rounded-full object-cover ring-2 ring-maroon-400/60 shadow-xl"
               />
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-maroon-600/20 border border-maroon-500/30 text-maroon-200 text-sm font-medium">
                 <span className="w-2 h-2 rounded-full bg-maroon-400 animate-pulse" />
-                Est. June 2018 · Thana, Kannur, Kerala
+                {h.heroBadge}
               </div>
             </motion.div>
 
@@ -159,11 +176,11 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-tight mb-6"
             >
-              Where{' '}
-              <span className="text-maroon-gradient">Academic Excellence</span>
-              {' '}Meets{' '}
+              {h.heroTitlePrefix}{' '}
+              <span className="text-maroon-gradient">{h.heroTitleHighlight}</span>
+              {' '}{h.heroTitleMiddle}{' '}
               <span className="relative">
-                Islamic Values
+                {h.heroTitleEnd}
                 <motion.div
                   className="absolute -bottom-2 left-0 right-0 h-1 bg-gradient-to-r from-maroon-500 to-forest-400 rounded-full"
                   initial={{ scaleX: 0 }}
@@ -179,7 +196,7 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-white/75 text-lg md:text-xl leading-relaxed mb-10 max-w-3xl"
             >
-              Creative International Academy has been providing quality academic and Islamic education since June 2018. We nurture confident, knowledgeable, and morally responsible students through modern education integrated with the <span className="text-maroon-300 font-semibold">Al-Kayyisah Islamic Course</span>.
+              {h.heroDescription}
             </motion.p>
 
             <motion.div
@@ -257,7 +274,7 @@ export default function Home() {
       <section className="py-8 relative bg-navy-800 border-y border-maroon-700/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, i) => {
+            {displayStats.map((stat, i) => {
               const Icon = stat.icon
               return (
                 <AnimatedSection key={stat.label} delay={i * 0.1}>
@@ -490,10 +507,10 @@ export default function Home() {
                 <div className="flex-1 text-center md:text-left">
                   <p className="text-maroon-400 text-sm font-semibold uppercase tracking-widest mb-3">Message from the Principal</p>
                   <blockquote className="font-display text-xl md:text-2xl text-white italic leading-relaxed mb-4">
-                    "Our mission is to raise a generation that is deeply rooted in faith, excels in knowledge, and serves humanity with compassion and courage."
+                    "{h.principalQuote}"
                   </blockquote>
-                  <p className="text-white font-semibold text-base">Mr. Rayees Hashim Nyzami</p>
-                  <p className="text-white/60 text-sm">Principal, CIGMA</p>
+                  <p className="text-white font-semibold text-base">{h.principalName}</p>
+                  <p className="text-white/60 text-sm">{h.principalTitle}</p>
                 </div>
               </div>
               <div className="mt-8 text-center md:text-right">
@@ -536,30 +553,32 @@ export default function Home() {
       </section>
 
       {/* ====== ADMISSIONS CTA ====== */}
+      {b.admissionsOpen !== false && (
       <section className="section-padding bg-gradient-to-r from-maroon-700 via-maroon-600 to-navy-700 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 tree-pattern" />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <AnimatedSection>
-            <p className="text-white/80 text-sm font-semibold uppercase tracking-widest mb-3">📣 Admissions Open</p>
+            <p className="text-white/80 text-sm font-semibold uppercase tracking-widest mb-3">{h.ctaLabel}</p>
             <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-4">
-              Begin Your Journey with CIGMA
+              {h.ctaTitle}
             </h2>
             <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-              Join our community of learners where academic excellence meets Islamic values. Applications for the 2025–26 academic year are now open.
+              {h.ctaSubtitle}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/admissions">
                 <Button variant="secondary" size="lg">Apply for Admission</Button>
               </Link>
-              <a href="tel:+919746770422">
+              <a href={`tel:${b.phone1.replace(/\s+/g, '')}`}>
                 <Button size="lg" className="bg-white/20 border border-white/40 text-white hover:bg-white/30">
-                  <Phone className="w-4 h-4" /> Call Now: +91 97467 70422
+                  <Phone className="w-4 h-4" /> Call Now: {b.phone1}
                 </Button>
               </a>
             </div>
           </AnimatedSection>
         </div>
       </section>
+      )}
 
       {/* ====== CONTACT QUICK ====== */}
       <section className={cn('py-12 border-t', isDark ? 'bg-navy-950 border-white/5' : 'bg-white border-warm-100')}>

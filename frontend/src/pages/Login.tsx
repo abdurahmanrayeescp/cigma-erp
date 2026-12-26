@@ -139,8 +139,12 @@ export default function Login() {
                   id="login-email"
                   type="text"
                   required
-                  autoComplete="email"
-                  placeholder={role === 'student' ? 'Student ID or email' : 'Your email address'}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  placeholder={role === 'student' ? 'Student ID or email' : role === 'admin' ? 'Admin username or email' : 'Employee ID or email'}
                   value={form.email}
                   onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                   disabled={isLoading}
@@ -165,6 +169,10 @@ export default function Login() {
                     type={showPass ? 'text' : 'password'}
                     required
                     autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
                     placeholder="Enter your password"
                     value={form.password}
                     onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
@@ -202,7 +210,7 @@ export default function Login() {
                 id="login-submit"
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-maroon-600 hover:bg-maroon-700 disabled:bg-maroon-400 text-white font-semibold text-sm shadow-lg shadow-maroon-600/30 hover:scale-[1.02] disabled:scale-100 transition-all duration-300 mt-2"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-maroon-600 hover:bg-maroon-700 disabled:bg-maroon-400 text-white font-semibold text-sm shadow-lg shadow-maroon-600/30 hover:scale-[1.02] disabled:scale-100 transition-all duration-300 mt-2 touch-manipulation"
               >
                 {isLoading
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</>

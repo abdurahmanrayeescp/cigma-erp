@@ -6,7 +6,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import { useTheme } from '@/context/ThemeContext'
 import { cn } from '@/lib/utils'
 import { X, ZoomIn, Loader2 } from 'lucide-react'
-import { galleryApi, type GalleryItem } from '@/lib/api'
+import { galleryApi, resolveAssetUrl, type GalleryItem } from '@/lib/api'
 
 const CATEGORIES = [
   'All', 'Annual Day', 'Graduation Ceremony', 'Sports Day', 'Classroom Activities',
@@ -134,16 +134,9 @@ export default function Gallery() {
                         'relative rounded-xl overflow-hidden',
                         i % 3 === 0 ? 'aspect-square' : i % 3 === 1 ? 'aspect-[3/4]' : 'aspect-video'
                       )}>
-                      {item.imageUrl ? (
+                      {(item.imageUrl || item.url) ? (
                           <img
-                            src={item.imageUrl}
-                            alt={item.title ?? item.caption ?? item.description ?? 'Gallery photo'}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : item.url ? (
-                          <img
-                            src={item.url}
+                            src={resolveAssetUrl(item.imageUrl || item.url)}
                             alt={item.caption ?? item.title ?? item.description ?? 'Gallery photo'}
                             className="w-full h-full object-cover"
                             loading="lazy"
@@ -160,7 +153,7 @@ export default function Gallery() {
                         </div>
                         {/* Caption */}
                         <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                          <p className="text-white text-xs font-medium">{item.title ?? item.description}</p>
+                          <p className="text-white text-xs font-medium">{item.caption ?? item.title ?? item.description}</p>
                           <span className="text-maroon-400 text-xs">{item.category}</span>
                         </div>
                       </div>
@@ -203,8 +196,8 @@ export default function Gallery() {
               className="max-w-3xl w-full rounded-2xl overflow-hidden"
               onClick={e => e.stopPropagation()}
             >
-              {lightbox.imageUrl ? (
-                <img src={lightbox.imageUrl} alt={lightbox.title ?? ''} className="w-full max-h-[80vh] object-contain rounded-2xl" />
+              {(lightbox.imageUrl || lightbox.url) ? (
+                <img src={resolveAssetUrl(lightbox.imageUrl || lightbox.url)} alt={lightbox.caption ?? lightbox.title ?? ''} className="w-full max-h-[80vh] object-contain rounded-2xl" />
               ) : (
                 <div className={cn('aspect-video rounded-2xl bg-gradient-to-br flex items-center justify-center', lightbox.color)}>
                   <div className="text-center">

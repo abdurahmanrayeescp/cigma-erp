@@ -10,6 +10,7 @@ import SectionTitle from '@/components/ui/SectionTitle'
 import GlassCard from '@/components/ui/GlassCard'
 import Button from '@/components/ui/Button'
 import { useTheme } from '@/context/ThemeContext'
+import { useSiteConfig } from '@/context/SiteConfigContext'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
 import { applicationsApi } from '@/lib/api'
@@ -32,6 +33,8 @@ const positions = [
 
 export default function Career() {
   const { isDark } = useTheme()
+  const { config } = useSiteConfig()
+  const activePositions = config.more.careerPositions?.length ? config.more.careerPositions : positions
   const [submitted, setSubmitted] = useState(false)
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -75,7 +78,7 @@ export default function Career() {
           </AnimatedSection>
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-            {positions.map((dept, i) => (
+            {activePositions.map((dept, i) => (
               <AnimatedSection key={dept.type} delay={i * 0.1}>
                 <GlassCard className="p-6 h-full">
                   <div className="flex items-center gap-3 mb-5">
@@ -143,7 +146,7 @@ export default function Career() {
                 <label className={cn('block text-sm font-medium mb-1.5', isDark ? 'text-gray-300' : 'text-navy-700')}>Position Applying For</label>
                 <select {...register('position')} className={cn('w-full px-4 py-2.5 rounded-xl text-sm border outline-none transition-colors', isDark ? 'bg-navy-800 border-white/10 text-white focus:border-maroon-600/50' : 'bg-gray-50 border-navy-100 text-navy-900 focus:border-maroon-500', errors.position && 'border-red-400')}>
                   <option value="">Select position...</option>
-                  {positions.map(dept => (
+                  {activePositions.map(dept => (
                     <optgroup key={dept.type} label={dept.type}>
                       {dept.roles.map(r => <option key={r} value={r}>{r}</option>)}
                     </optgroup>

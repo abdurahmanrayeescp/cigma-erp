@@ -229,10 +229,8 @@ async function startServer() {
   try {
     console.log("Environment:", process.env.NODE_ENV || "development");
 
-    if (process.env.NODE_ENV !== 'production') {
-      const { default: startDevMemoryDb } = await import("./devMemoryDb.js");
-      await startDevMemoryDb();
-    }
+    const { default: startDevMemoryDb } = await import("./devMemoryDb.js");
+    await startDevMemoryDb();
 
     const mongoUri = process.env.MONGODB_URI
     if (!mongoUri) throw new Error('MONGODB_URI is not defined in environment variables')

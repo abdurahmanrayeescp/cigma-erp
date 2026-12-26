@@ -33,16 +33,21 @@ async function request<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers as Record<string, string>),
   }
   if (_accessToken) headers['Authorization'] = `Bearer ${_accessToken}`
 
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
-  })
+  let res: Response
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...options,
+      headers,
+      credentials: 'include',
+    })
+  } catch {
+    throw new Error('Cannot reach the server. Please check your internet connection or wait a moment while the server wakes up.')
+  }
 
   const data = await res.json().catch(() => ({ success: false, message: res.statusText }))
 

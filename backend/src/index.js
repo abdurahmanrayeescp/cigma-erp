@@ -81,23 +81,26 @@ app.use(cors({
   origin: function (origin, callback) {
     const allowedOrigins = [
       'https://creativecigma.com',
+      'https://www.creativecigma.com',
       'https://portal.creativecigma.com',
       'https://admin.creativecigma.com',
       'http://localhost:5173',
       'http://localhost:3000',
     ];
     if (process.env.FRONTEND_URL) {
-      allowedOrigins.push(process.env.FRONTEND_URL);
+      allowedOrigins.push(process.env.FRONTEND_URL.replace(/\/$/, ''));
     }
+    const normalizedOrigin = origin ? origin.replace(/\/$/, '') : origin;
+    const isCigmaDomain = (url) => /^https:\/\/([a-z0-9-]+\.)?creativecigma\.com$/i.test(url);
     const isLocalNetworkOrigin = (url) => {
       if (process.env.NODE_ENV === 'production') return false;
       return /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(url);
     };
-    // Allow if origin is in the list, a vercel preview domain, local LAN in dev, or no origin
-    if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin) || isLocalNetworkOrigin(origin)) {
+    // Allow if origin is in the list, a creativecigma.com subdomain, a vercel preview domain, local LAN in dev, or no origin
+    if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin) || isCigmaDomain(normalizedOrigin) || /\.vercel\.app$/.test(normalizedOrigin) || isLocalNetworkOrigin(normalizedOrigin)) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      callback(new Error(`Not allowed by CORS: ${origin}`));
     }
   },
   credentials: true,
@@ -226,8 +229,10 @@ async function startServer() {
   try {
     console.log("Environment:", process.env.NODE_ENV || "development");
 
-    const { default: startDevMemoryDb } = await import("./devMemoryDb.js");
-    await startDevMemoryDb();
+    if (process.env.NODE_ENV !== 'production') {
+      const { default: startDevMemoryDb } = await import("./devMemoryDb.js");
+      await startDevMemoryDb();
+    }
 
     const mongoUri = process.env.MONGODB_URI
     if (!mongoUri) throw new Error('MONGODB_URI is not defined in environment variables')

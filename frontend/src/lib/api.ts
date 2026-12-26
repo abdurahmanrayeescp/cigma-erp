@@ -5,7 +5,9 @@
  * – Wraps all endpoints used by the public-facing site
  */
 
-const BASE = import.meta.env.VITE_API_URL ?? '/api'
+const rawBase = (import.meta.env.VITE_API_URL ?? '/api').trim().replace(/\/+$/, '')
+export const API_BASE = !rawBase ? '/api' : rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`
+const BASE = API_BASE
 
 /**
  * Resolves uploaded asset paths (e.g. `/uploads/abc.png`) against the API origin
